@@ -25,6 +25,7 @@ links:
   github: https://github.com/3M1RY33T/tensor-serve
   package: https://pypi.org/project/tensor-serve/
   package_label: PyPI
+  document: /documents/tensor.pdf
 
 install: pip install tensor-serve
 install_note: >

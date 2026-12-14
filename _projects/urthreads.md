@@ -24,7 +24,7 @@ links:
   github: https://github.com/3M1RY33T/urthreads
   package: https://www.npmjs.com/package/urthreads
   package_label: npm
-  document: /assets/urthreads-Project-Document.pdf
+  document: /documents/urthreads.pdf
 
 install: npm install -g urthreads
 install_note: >

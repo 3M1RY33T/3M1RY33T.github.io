@@ -26,7 +26,7 @@ links:
   github: https://github.com/3M1RY33T/loci
   package: https://pypi.org/project/loci-mem/
   package_label: PyPI
-  document: /assets/loci-Project-Document.pdf
+  document: /documents/loci.pdf
 
 install: pip install loci-mem
 install_note: >

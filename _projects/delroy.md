@@ -22,7 +22,7 @@ stack: [Python, TypeScript, SQLite, FastAPI]
 platforms: [macOS, Linux]
 
 links:
-  document: /assets/Delroy-Project-Document.pdf
+  document: /documents/delroy.pdf
   phone: "+12494985366"
   phone_label: "+1 (249) 498-5366"
 
