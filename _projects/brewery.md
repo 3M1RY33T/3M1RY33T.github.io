@@ -3,15 +3,16 @@ title: Brewery
 tagline: A native Homebrew client that shows you what depends on what
 summary: >
   A SwiftUI app for macOS. Browse the catalog like an app store, see the
-  dependency graph before you uninstall anything, and confirm every
-  mutating command in full before it runs.
+  dependency graph before you uninstall anything, watch installs progress
+  live, and confirm every mutating command in full before it runs. It
+  updates itself, and never without asking.
 problem: >
   brew uninstall tells you what you asked for, not what breaks. Brewery
   builds the dependent graph in memory from Homebrew's own JSON and puts
   "what breaks if this goes" directly beside the Uninstall button, which is
   the only place that answer is any use.
-accent: "#FBBF24"
-accent_wash: "rgba(251,191,36,0.14)"
+accent: "#7BD65A"
+accent_wash: "rgba(123,214,90,0.14)"
 icon: "/assets/img/projects/brewery.png"
 order: 5
 date: 2026-06-01
@@ -28,7 +29,7 @@ install_note: >
   to open it: open it from Finder with Control-click, then Open, and confirm
   once. Homebrew itself must already be installed.
 
-metrics_verified: 2026-09-22
+metrics_verified: 2026-12-13
 tabs:
   - id: overview
     label: Overview
@@ -50,7 +51,7 @@ tabs:
           The dependency graph and the JSON parsing live in a headless
           target, which is why the whole suite runs without launching any
           UI at all.
-        evidence: 45 tests in 0.044s, no UI
+        evidence: 118 tests, 0 failures
   - id: look
     label: A look at it
     bands: [showcase]
@@ -59,10 +60,10 @@ tabs:
     bands: [metrics]
 
 metrics:
-  - { label: Release, value: "v1.0.0", detail: "27 commits since 1 June" }
-  - { label: Source, value: "5,499", detail: "lines of Swift, 32 files" }
-  - { label: Tests, value: "45", detail: "defined, 820 lines" }
-  - { label: Requires, value: "macOS", detail: "with Homebrew installed" }
+  - { label: Release, value: "v1.2.0", detail: "5 releases, 36 commits since 1 June" }
+  - { label: Source, value: "9,087", detail: "lines of Swift, 46 files" }
+  - { label: Tests, value: "118", detail: "passed, 0 failures" }
+  - { label: Requires, value: "macOS 12+", detail: "with Homebrew installed" }
 
 capabilities:
   - title: The catalog as shelves
@@ -81,6 +82,19 @@ capabilities:
       Every mutating command is shown in full and confirmed before it
       executes, and the command log is kept. An app that wraps a shell tool
       should never be vaguer about what it ran than the shell would be.
+  - title: Installs you can watch
+    body: >
+      A running install or upgrade shows live per-package phases and
+      percentages in a Downloads popover, and anything started meanwhile
+      waits in a visible queue. Installing packages also appear in the
+      Library with their own progress bar, and skeleton placeholders fill
+      the window while the catalog loads instead of leaving it empty.
+  - title: Updates itself, with your say
+    body: >
+      Sparkle checks for a new version at launch, a check you can switch
+      off, and offers it on a dismissible card with the release notes
+      beside it. When Homebrew needs an administrator password, Brewery
+      asks for it in the app rather than failing in a hidden shell.
   - title: Still opens when the network does not
     body: >
       The catalog is cached locally, so a failed refresh degrades the data

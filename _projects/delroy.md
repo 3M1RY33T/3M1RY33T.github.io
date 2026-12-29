@@ -1,147 +1,160 @@
 ---
 title: Delroy
-tagline: A local agent workspace that builds its own agents
+tagline: An agent harness you can leave alone with real work
 summary: >
-  A local-first agent workspace with four client surfaces, one local server,
-  an agent marketplace and MCP registry, a pipeline engine, and a project
-  memory that survives between sessions. Nothing leaves the machine but the
-  model call.
+  A local-first agent harness: the runtime, policy and workflow machinery that
+  turns a model into an agent you can hand real work to. One runtime on a
+  machine you own, driven from the desktop, the browser, the command line, an
+  iPhone and a pair of smart glasses.
+problem_title: Why it exists
 problem: >
-  Most agent tools ask you to pick a model, then hand you a single assistant
-  that is supposed to do everything. Delroy inverts that: four clients drive
-  one runtime over a local server, and when no installed agent fits a job,
-  you can build a new one from the chat itself.
-accent: "#60A5FA"
-accent_wash: "rgba(96,165,250,0.14)"
+  Most agent tools are a chat box with a tool loop attached: one agent, one
+  context window, one shot. Give that something large and it reads until it
+  runs out of room, then hands back a confident summary of half the job. A
+  better prompt does not fix it. What is missing is machinery: a loop that
+  survives many steps, a tool executor that can refuse, budgets that hold at
+  every level, and a way to measure whether a change helped.
+accent: "#F0BE62"
+accent_wash: "rgba(240,190,98,0.14)"
 icon: "/assets/img/projects/delroy.png"
 icon_rounded: true
 order: 2
 date: 2026-06-18
 status: active
-stack: [Python, TypeScript, SQLite, FastAPI]
-platforms: [macOS, Linux]
+stack: [Python, TypeScript, React Native, FastAPI, SQLite]
+platforms: [macOS, Linux, iOS]
 
 links:
   document: /documents/delroy.pdf
   phone: "+12494985366"
   phone_label: "+1 (249) 498-5366"
 
-metrics_verified: 2026-09-22
+metrics_verified: 2026-12-12
 diagrams:
   - id: surfaces
-    title: "Four clients, one runtime"
+    title: "Five clients, one runtime"
     nodes:
       - id: desktop
         label: "Desktop"
-        meta: "native shell"
+        meta: "native window"
         row: 0
         detail:
-          - "The desktop shell is a native window pointed at the same local HTTP server every other surface talks to. It is a client of the server's NDJSON event stream rather than a second implementation of the agent loop, which is what lets the same run be watched from any surface at once."
-          - "The one manual gate in the release checklist lives here: whether the embedded browser engine honours the cookie handoff depends on a header the real engine emits, which cannot be unit-tested. Every failure mode is written to fail closed, so a spurious header produces a loud 403 rather than a silent bypass."
+          - "The desktop app is a native window over the same local server every other client talks to. It is not a second implementation of the agent loop, which is why a run started here can be watched, answered or stopped from any other client while it is still going."
+          - "What the native app adds is trust rather than a different interface. It is a signed process that can hold operating system permissions such as accessibility and screen recording, and desktop control is granted to that process alone, so a stray terminal cannot borrow it."
         facts:
-          - "native window"
-          - "cookie handoff, fail-closed"
+          - "same interface as the web client"
+          - "holds the macOS permissions"
       - id: web
         label: "Web"
         meta: "workspace"
         row: 0
         detail:
-          - "The web workspace is the browser client, a consumer of the same NDJSON stream as the desktop shell, the CLI and the glasses app. The server does not know which client is reading, and a slow client simply misses events rather than corrupting shared state."
-          - "It is also where browser mode runs: a standalone subsystem that drives a Delroy-owned Chrome over the DevTools Protocol, reading pages as structured text and acting on elements by reference. It needs none of desktop control's screen-recording or accessibility permissions, so it works here where the desktop operator cannot."
+          - "The web workspace is the full interface: chats, agents, pipelines, model routing, tasks, knowledge and settings. It reads the same event stream as the other clients, and the server does not know which one is reading."
+          - "Beside the conversation sits the side panel, for the things a message column cannot draw. Tables, PDF pages, charts, diagrams, 3D models, SQLite databases, captured requests and a running dev server each open as a tab, and the whole panel can be pulled out into a window of its own."
         facts:
-          - "browser client"
-          - "browser mode over DevTools Protocol"
+          - "event stream over HTTP"
+          - "side panel for what a turn made"
       - id: cli
         label: "CLI"
         meta: "delroy"
         row: 0
         detail:
-          - "delroy is the command-line entry point, the surface every headless invocation goes through. A run started with --print exits the process the moment the turn ends, which is the exact constraint that shaped how delegated sub-turns are kept alive elsewhere in the runtime."
-          - "It speaks the same request path as every other surface: no separate agent loop, no separate provider integration, just a thinner rendering of the NDJSON stream the server already produces for everyone."
+          - "The delroy command is the way in for scripts, scheduled jobs and anyone who lives in a terminal. It uses the same request path as every other client: no separate loop and no separate provider code, only a plainer rendering of the same events."
+          - "A headless run ends its process the moment the turn ends. That one constraint shaped the runtime, because delegated work that is still in flight has to be collected before the process is allowed to exit rather than being quietly lost with it."
         facts:
           - "headless entry point"
-          - "same request path as every surface"
-      - id: glasses
-        label: "Even G2"
-        meta: "glasses companion"
+          - "same request path as every client"
+      - id: iphone
+        label: "iPhone"
+        meta: "React Native"
         row: 0
         detail:
-          - "The Even G2 companion renders chat, both effort axes, permission modes, task lists, live run mirroring, plan review and approval, and spoken answers onto a monochrome heads-up display. That display can draw exactly four non-ASCII glyphs, which is why one module is the only place permitted to contain a non-ASCII character."
-          - "Every screen renders through one sanitizing boundary, and a test parses every other module and fails the build on a stray glyph. Cross-device mirroring is reference-counted, so stopping a run from your face stops it on your desk."
+          - "The iPhone app pairs with a machine through a one-time code, then follows every chat of every project on it. It is written in strict TypeScript with Expo and React Native, and it is for supervising: reading a run as it streams, answering a question, approving a plan or an edit."
+          - "An approval card on the phone shows the actual change, and the answer it sends back is tied to that exact card. The app is tested end to end against a mock host that pairs, streams, asks, loses its connection and comes back, with no simulator needed."
         facts:
-          - "monochrome heads-up display"
-          - "4 safe glyphs, one sanitizing boundary"
+          - "pairs by one-time code"
+          - "Expo SDK 55, React Native 0.83"
+          - "end to end tests against a mock host"
+      - id: glasses
+        label: "Even G2"
+        meta: "smart glasses"
+        row: 0
+        detail:
+          - "The glasses app puts chat, live runs, plan review, approvals and spoken answers on a monochrome heads-up display. Stopping a run from your face stops it on your desk, because every client is looking at one run and not at a copy of it."
+          - "The display font draws only four characters outside plain ASCII, and the phone preview hides that by using its own fonts. Three features shipped invisible that way, so now one module owns every special character and a test fails the build if another one appears anywhere else."
+        facts:
+          - "61 modules, 16 screens"
+          - "4 safe glyphs, checked at build time"
       - id: server
-        label: "local HTTP server"
-        meta: "NDJSON streaming, bearer + cookie auth"
+        label: "local server"
+        meta: "FastAPI, event streaming"
         row: 1
         detail:
-          - "The local server is what every surface talks to: around 200 routed endpoints, streaming NDJSON so a client renders a run event by event rather than waiting on one response. It authenticates two ways, a bearer token for programmatic clients and a cookie handoff for the native shell, with every cross-site failure mode written to fail closed."
-          - "Approvals resolve over this same surface, which lets the desktop, a phone, the CLI and a pair of glasses all answer one card. Each card carries a digest over the tool, the preview and the suggested rule, so a surface that never rendered the card cannot reproduce it, and approving something unseen stops being possible."
+          - "Every client talks to one server that runs on your Mac or as a service on a Linux machine. It streams a run event by event instead of waiting for one long response, and a slow client misses events rather than holding up the others or damaging shared state."
+          - "Approvals are answered over this same surface, which is what lets the desk, the phone, the terminal and the glasses all reply to one card. Chats, runs and settings live in SQLite beside it, so the history stays on the machine that did the work."
         facts:
-          - "~200 endpoints"
-          - "NDJSON streaming"
-          - "bearer + cookie auth"
+          - "473 API routes"
+          - "40 SQLite tables"
+          - "Mac app or Linux service"
       - id: runtime
         label: "agent runtime"
         meta: "streaming tool loop"
         row: 2
         detail:
-          - "The runtime is the streaming, multi-step, tool-calling loop for one agent's turn. It runs on concurrency, not parallelism: a turn is almost entirely waiting, on a model reply then a shell command, so several sub-turns in flight are sockets held open, not cores doing arithmetic."
-          - "Delegation runs three ways, sequential, concurrent and asynchronous, with depth capped and every branch drawing one shared allowance ledger rather than a fresh budget. Agents are first-class, portable artifacts: any agent can delegate to any other through one unified tool, and agents can create, revise and retool other agents."
+          - "The runtime is the loop for one agent's turn: stream from the model, run a tool, feed the result back, repeat, and stop for the right reason. It receives its model call and its tool dispatcher from the caller, so it can be tested without a server or a network."
+          - "Delegation runs in sequence, side by side or in the background, and every sub-agent draws on one shared allowance rather than getting a fresh one. The cap on how many run at once is about what a person can follow, because a turn spends nearly all of its time waiting."
         facts:
           - "streaming tool loop"
-          - "sequential, concurrent, async delegation"
-          - "one shared allowance ledger"
+          - "one shared allowance"
+          - "agents can hand work to agents"
       - id: pipeline
-        label: "pipeline engine"
-        meta: "stages · lanes · gates · rework"
+        label: "workflow engine"
+        meta: "stages, lanes, gates"
         row: 2
         detail:
-          - "The pipeline engine builds multi-stage workflows: a routing prompt shapes the stages, and the draft passes through two pure functions, a materializer and a linter, so it cannot be talked into an illegal shape. Two to eight stages, the last always a gate, never staffed by whoever did the work."
-          - "The top level lets a stage discover its own width at runtime: a stage that has read the repository publishes a work-list, and a later stage fans one lane per item, refusing rather than guessing where unusable. The model drafts the semantics; a pure function forces the legality."
+          - "Large work becomes a workflow of two to eight stages. A model drafts what each stage is for, then two pure functions decide whether the draft is legal. They cannot be argued with, which is the point: the model supplies judgment and the code supplies the rules."
+          - "A stage that has read the repository can set how wide the next stage runs, one lane for each piece of real work. The last stage is always a gate, and it is staffed by a reviewer rather than by whoever wrote the code. The Workflows tab walks through one run."
         facts:
-          - "2-8 stages, gate always last"
-          - "width discovered at runtime"
-          - "materializer + linter, pure functions"
+          - "2 to 8 stages, last one a gate"
+          - "width decided at runtime"
       - id: subsystems
-        label: "subsystems"
-        meta: "backlog · automations · MCP · voice · browser"
+        label: "around the loop"
+        meta: "browser, voice, tasks, phone line"
         row: 2
         detail:
-          - "The backlog is a cross-project to-do list with dependencies and a fail-closed judge. Automations are scheduled prompts modelled as a synthetic single-stage pipeline, one runtime rather than a second execution path. MCP keeps a local registry searchable in roughly twelve milliseconds."
-          - "Voice runs locally, whisper.cpp for recognition and piper for speech, with spoken approvals and a silence gate. Browser mode drives a Delroy-owned Chrome over the DevTools Protocol, with element references issued once and never reused, so a stale reference reports an error instead of landing on whatever now occupies that position."
+          - "Around the loop sit the parts that let it reach things. A Chrome extension works in the browser you already use, a phone line answers calls and books times, voice is recognized and spoken locally, and tasks and automations run work on a schedule."
+          - "Each one keeps its rules in code instead of in a prompt. The phone line's voice model never works out a time by itself: it offers slots the booking module produced and can only book one that module accepts. Scheduled prompts reuse the workflow engine rather than adding a second way to run things."
         facts:
-          - "backlog with fail-closed judge"
-          - "MCP registry search ~12ms"
-          - "whisper.cpp + piper"
-          - "browser over DevTools Protocol"
+          - "Chrome extension, no page scripting tool"
+          - "local speech in and out"
+          - "tasks, automations, MCP registry"
       - id: policy
         label: "policy layer"
-        meta: "run_policy · permission_rules · sensitive_paths"
+        meta: "decided before the tool runs"
         row: 3
         detail:
-          - "Five permission modes gate mutation: auto, ask (the default), accept-edits, read and plan. Plan mode is enforced, not suggested: an agent cannot submit a plan without having first asked the user a question or declared the decisions it made unilaterally, and the gate counts the cards actually drawn, not the intent."
-          - "One credential blocklist is shared by every tool that touches a file, because the guard was originally built inside the wrong one of two coexisting file-tool implementations. Untrusted content is fenced with sentinel markers, forged markers stripped first, so an injection cannot spoof a source it did not come from."
+          - "Every tool call passes through a policy that was fixed before the turn began. There are five permission modes, from read-only to automatic, and asking first is the default. A mode restricts what the executor will do, so it holds whatever the model decides to try."
+          - "One credential blocklist is shared by every tool that touches a file. Text from web pages and outside servers is fenced and labelled as data, and any forged fence marks inside it are stripped first. The Safety tab covers what each of these does and does not protect against."
         facts:
-          - "5 modes, ask is default"
+          - "5 modes, ask is the default"
           - "one shared credential blocklist"
-          - "untrusted content fenced"
+          - "outside text is fenced"
       - id: providers
         label: "model providers"
-        meta: "13 · local and hosted"
+        meta: "13, local and hosted"
         row: 4
         detail:
-          - "The provider registry lists thirteen providers: ollama, openrouter, openai, anthropic, google, deepseek, ollama_cloud, kimi, zai, abacus, lmstudio, vllm and llamacpp. The local three, lmstudio, vllm and llamacpp, differ in exactly two ways: the base URL is configuration rather than a constant, and a missing key is normal."
-          - "Provider choice stays independent of where Delroy runs: the server binds locally and nothing leaves the machine except the model call itself, so local execution constrains the deployment, not which provider a run may call."
+          - "Thirteen providers sit behind one request path: Anthropic, OpenAI, Google, OpenRouter, DeepSeek, Kimi, Z.ai, Abacus and Ollama Cloud on the hosted side, and Ollama, LM Studio, vLLM and llama.cpp on hardware you own. The model is the part you swap."
+          - "Each job inside Delroy can use a different one, from the chat itself to the summarizer to the reviewer that judges a finished run. A model that no price is known for is reported as unpriced rather than given a made-up cost, because a wrong figure looks exactly like a right one."
         facts:
-          - "13 providers"
-          - "local: lmstudio, vllm, llamacpp"
-          - "nothing leaves but the model call"
+          - "9 hosted, 4 local"
+          - "a model per job"
+          - "unknown prices stay unknown"
     edges:
       - [desktop, server]
       - [web, server]
       - [cli, server]
+      - [iphone, server]
       - [glasses, server]
       - [server, runtime]
       - [server, pipeline]
@@ -149,219 +162,407 @@ diagrams:
       - [pipeline, runtime]
       - [runtime, policy]
       - [policy, providers]
-    steps: [desktop, web, cli, glasses, server, runtime, pipeline, subsystems, policy, providers]
+    steps: [desktop, web, cli, iphone, glasses, server, runtime, pipeline, subsystems, policy, providers]
     ascii: |
-      ┌───────────┐  ┌───────────┐  ┌───────────┐  ┌────────────┐
-      │  Desktop  │  │    Web    │  │    CLI    │  │  Even G2   │
-      │  (native  │  │ workspace │  │  (delroy) │  │  glasses   │
-      │   shell)  │  │           │  │           │  │  companion │
-      └─────┬─────┘  └─────┬─────┘  └─────┬─────┘  └─────┬──────┘
-            │              │              │              │
-            └──────────────┴──────┬───────┴──────────────┘
-                                  │
-                     ┌────────────▼─────────────┐
-                     │   Local HTTP server      │
-                     │   NDJSON streaming,      │
-                     │   bearer + cookie auth   │
-                     └────────────┬─────────────┘
-                                  │
-            ┌─────────────────────┼─────────────────────┐
-      ┌─────▼──────┐    ┌─────────▼────────┐   ┌────────▼────────┐
-      │   Agent    │    │    Pipeline      │   │  Subsystems     │
-      │  runtime   │◄───┤    engine        │   │  backlog,       │
-      │ streaming  │    │  stages · lanes  │   │  automations,   │
-      │ tool loop  │    │  gates · rework  │   │  MCP, voice,    │
-      │            │    │                  │   │  browser        │
-      └─────┬──────┘    └──────────────────┘   └─────────────────┘
-            │
-      ┌─────▼──────────────────────────────────────────┐
-      │  Policy layer: run_policy, permission_rules,   │
-      │  sensitive_paths, untrusted_content            │
-      └──────────────────────┬─────────────────────────┘
-                             │
-      ┌──────────────────────▼─────────────────────────┐
-      │  model providers, local and hosted             │
-      └────────────────────────────────────────────────┘
+      ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐
+      │ Desktop │ │   Web   │ │   CLI   │ │ iPhone  │ │ Even G2 │
+      └────┬────┘ └────┬────┘ └────┬────┘ └────┬────┘ └────┬────┘
+           └───────────┴───────────┼───────────┴───────────┘
+                      ┌────────────▼────────────┐
+                      │      local server       │
+                      │  event streaming, auth  │
+                      └────────────┬────────────┘
+             ┌─────────────────────┼─────────────────────┐
+      ┌──────▼──────┐     ┌────────▼────────┐    ┌───────▼───────┐
+      │    agent    │     │    workflow     │    │  around the   │
+      │   runtime   │◄────┤     engine      │    │     loop      │
+      └──────┬──────┘     └─────────────────┘    └───────────────┘
+      ┌──────▼──────────────────────────────────────────┐
+      │  policy layer: decided before the tool runs     │
+      └──────────────────────┬──────────────────────────┘
+      ┌──────────────────────▼──────────────────────────┐
+      │  13 model providers, local and hosted           │
+      └─────────────────────────────────────────────────┘
+  - id: workflow
+    title: "One request becoming a workflow"
+    query: "Add promo codes to checkout"
+    query_label: "asked"
+    nodes:
+      - id: draft
+        label: "draft"
+        meta: "a model proposes stages"
+        row: 0
+        detail:
+          - "A model reads the request and proposes the stages, what each one is for and which agent should do it. The kind of work decides the shape: a request that only looks at something gets no implementation stage and no test stage, because there is nothing to build and nothing to run."
+          - "At this point nobody has opened the repository, so the draft is allowed to describe the work but not to split it up. Splitting blind only ever divides by category, and a category such as input handling is not a list of files that anyone can own."
+        facts:
+          - "shape follows the kind of work"
+          - "no blind splitting"
+      - id: lint
+        label: "lint"
+        meta: "pure functions, no model"
+        row: 1
+        detail:
+          - "The draft goes through a materializer and a linter, both pure functions with no model call inside. Between two and eight stages, gates never run in parallel, the last stage is a gate, and that gate is staffed by a reviewer who did not do the work."
+          - "A stage may only name an agent that is actually installed. Membership in the installed set is the whole check, so an invented agent name never gets as far as the registry, and there is no clever wording that gets an illegal workflow through."
+        facts:
+          - "2 to 8 stages"
+          - "invented agent names refused"
+      - id: investigate
+        label: "investigate"
+        meta: "reads, then lists the work"
+        row: 2
+        detail:
+          - "The first stage reads the code and publishes a work-list: each piece, what it is about, the exact files it needs, and which agent suits it. This is the only participant that knows one slice is a rendering problem and another is a storage problem."
+          - "If that list is missing or unusable, the next stage runs as a single agent and says why in the log. For three rounds it said nothing, and a workflow that had collapsed to one agent looked exactly like one that had never asked to be wide."
+        facts:
+          - "work-list names files, not topics"
+          - "every refusal gives a reason"
+      - id: lanes
+        label: "implement"
+        meta: "one lane per piece"
+        row: 3
+        detail:
+          - "The lanes work at the same time in one shared folder. Each owns the paths it declared and the tool executor refuses a write anywhere else, so there are no branches and no merge step, and a lane that needs a neighbour's class simply opens the real file and reads it."
+          - "A writing lane does not get a shell. A redirect or a code generator can reach any file in the tree, and there is no reliable way to read a command and know what it will write. It gets live diagnostics after each edit instead, and the build waits for the next stage."
+        facts:
+          - "one shared folder, owned paths"
+          - "shell withheld, not policed"
+      - id: verify
+        label: "verify"
+        meta: "build and tests"
+        row: 4
+        detail:
+          - "One agent now builds the whole thing and runs the tests, with every lane's work already in place. Because the lanes shared a folder there is nothing to merge first, so a failure here is a real failure in the code and not something the merge invented."
+          - "If it fails, the findings go back to the implementation stage and the loop runs again, inside a budget that covers the whole workflow. A run that would pass its ceiling stops and reports instead of spending more to arrive at the same place."
+        facts:
+          - "rework loop with a ceiling"
+          - "one budget for the whole run"
+      - id: gate
+        label: "gate"
+        meta: "an independent verdict"
+        row: 5
+        detail:
+          - "The last stage judges the result against what was asked, and it belongs to a reviewer who wrote none of it. This is the one judgment the whole run exists to produce, so it always thinks at full effort even when the gathering stages before it have been turned down."
+          - "While all this runs you are not locked out. You can send a correction part way through and it reaches the lane that is working, which matters most on exactly the long runs where the only other choice would be to stop and lose everything."
+        facts:
+          - "nobody marks their own homework"
+          - "never runs at reduced effort"
+    edges:
+      - [draft, lint]
+      - [lint, investigate]
+      - [investigate, lanes]
+      - [lanes, verify]
+      - [verify, gate]
+    steps: [draft, lint, investigate, lanes, verify, gate]
+    ascii: |
+      "Add promo codes to checkout"
+                 │
+      ┌──────────▼──────────┐
+      │ draft               │  a model proposes stages
+      ├─────────────────────┤
+      │ lint                │  pure functions decide if it is legal
+      ├─────────────────────┤
+      │ investigate         │  reads the code, publishes a work-list
+      ├──────┬──────┬───────┤
+      │ lane │ lane │ lane  │  one per piece, each owns its files
+      ├──────┴──────┴───────┤
+      │ verify              │  build and tests, back to the lanes on failure
+      ├─────────────────────┤
+      │ gate                │  a reviewer who wrote none of it
+      └─────────────────────┘
 tabs:
   - id: overview
     label: Overview
-    bands: [problem, capabilities]
-  - id: architecture
-    label: Architecture
-    heading: Four clients, one runtime
+    shots:
+      - image: /assets/img/delroy/core-agents.webp
+        caption: "My own agents in 3D: every point is a note about an agent, its rules or a skill, linked around the core. Pipelines orbit outside."
+        alt: Delroy's Core Agents view, a dense golden sphere of connected points around a glowing core
+    bands: [problem, showcase, capabilities]
+  - id: surfaces
+    label: Clients
+    heading: Five ways in, one runtime
     lede: >
-      A desktop app, a browser workspace, a CLI and a pair of smart glasses
-      are four clients of the same local server, not four implementations.
-      The chart walks down the stack on its own; choose any layer to stay on
-      it.
+      The clients are thin on purpose. Each one draws the same event stream
+      and adds only what its own hardware is good at. Choose any layer of the
+      chart to stay on it.
     diagram: surfaces
+    shots:
+      - image: /assets/img/delroy/iphone.webp
+        caption: "The iPhone app: approving an edit, answering a question, and reviewing a plan. Captured against the test host, with sample chats."
+        alt: Three iPhone screens showing an approval card with a code change, a question with two answers, and a plan waiting for review
     notes:
-      - title: The layering is enforced by the import graph
+      - title: One run, seen from anywhere
         body: >
-          The policy layer may never import the runtime or the server. That
-          rule is written into the modules themselves with its reason
-          attached, and the import graph obeys it, which makes it a property
-          of the build rather than a convention asking politely.
-      - title: Concurrency, not parallelism
+          Start a run at the desk, read it on the phone, approve an edit from
+          the glasses. No client owns a feature alone, because a client only
+          draws what the server already sends.
+      - title: Your own browser
         body: >
-          A turn is almost entirely waiting, on a model reply then a shell
-          command, so several sub-turns in flight are sockets held open, not
-          cores doing arithmetic. The fan-out limit is a legibility, not a
-          hardware, ceiling.
-      - title: Ownership is taken, not declared
+          The first version drove a separate headless browser. It was deleted
+          for an extension that works in the Chrome you already use, because
+          that is where the sign-ins and the real work are.
+      - title: A phone line
         body: >
-          A partitioner cannot know the split in advance for ad-hoc
-          delegation, so a lane claims a file the first time it writes one.
-          Exclusion alone leaves a lost-update window, so a staleness check
-          guards it alongside.
+          Delroy also answers the phone. The voice model does the talking,
+          and code decides the rest: which times are open, how long a call
+          may last, and what may be booked.
+          The number is at the bottom of this page.
   - id: agents
     label: Agents
-    heading: Building agents from the chat
+    heading: The right agent, on the right model
     lede: >
-      When no installed agent fits a job, the chat researches the marketplace
-      and the MCP registry and creates a new one, in the same turn.
+      Delroy ships six core agents and eighteen role agents. A project is not
+      tied to any of them: the chat picks whichever suits the request, and
+      that agent can hand parts of the work to others.
+    shots:
+      - image: /assets/img/delroy/model-routing.webp
+        caption: "Model routing: drag from a model to a job to use it there."
+        alt: Delroy's model routing board, with models on the left connected by lines to the jobs they do
     notes:
-      - title: Reuse before you build
+      - title: A model per job
         body: >
-          The tiebreaker is strict: reuse an installed agent whenever one
-          genuinely fits, and plan a new one only when nothing suitable
-          exists. Every created agent is roster the user must maintain.
-      - title: Grounded in what is available now
+          The board lists every job a model does inside Delroy, thirty in this
+          build, from the chat to the reviewer that judges a finished run.
+          Cheap models can gather while an expensive one decides.
+      - title: Effort is two choices
         body: >
-          An agent is built from real marketplace and registry results, never
-          invented ones. A backend that needs no credentials works the moment
-          the agent exists.
-      - title: Improving an agent re-grounds it
+          How hard the model thinks and how the work is arranged are set
+          separately. Thinking uses the provider's own seven levels.
+          Arrangement runs from one agent alone to a workflow that sizes
+          itself.
+      - title: Built from the chat
         body: >
-          An agent's framework and tooling go stale as the catalogs grow, so
-          improving one means re-researching its domain rather than editing
-          it by hand.
+          When no installed agent fits, the chat searches the marketplace and
+          the MCP registry and creates one in the same turn. Reuse comes
+          first, because every new agent is one more to look after.
+      - title: Memory that knows its place
+        body: >
+          Project memory comes from <a href="/projects/loci/">loci</a>, a separate
+          project of mine, over MCP. Delroy asks it before searching, and it
+          would sooner say nothing than answer from the wrong project.
+  - id: workflows
+    label: Workflows
+    heading: The run decides its own shape
+    lede: >
+      For work too big for one turn, a model drafts the stages, plain code
+      decides whether the draft is legal, and a stage that has read the
+      repository decides how wide the next one runs.
+    diagram: workflow
+    shots:
+      - image: /assets/img/delroy/pipeline-flow.webp
+        caption: "A shipped pipeline in the editor. It waits for approval of the plan before it implements anything, and failures loop through a debugger."
+        alt: A pipeline drawn as connected steps from a manual trigger through plan, approval gate, implement, QA, write tests and run tests, with a debug step
+    notes:
+      - title: The version that was deleted
+        body: >
+          Giving each lane its own git worktree is the obvious design. It was
+          built and shipped behind a flag. Lanes that could not see each
+          other's work invented their own versions of it, and the inventions
+          collided at the merge.
+        evidence: "44% of one run's spend came after its first failed merge"
+      - title: Ownership replaced isolation
+        body: >
+          Lanes now share one folder and own their files. Where the split
+          cannot be known in advance, a file belongs to whoever writes it
+          first, and a second check refuses a write based on an old read.
+      - title: Refuse, never truncate
+        body: >
+          If the work-list is longer than the lane limit, the stage runs as
+          one agent. Cutting the list would leave files that nobody writes in
+          a stage that still reports success.
+  - id: safety
+    label: Safety
+    heading: What a turn may do is settled before it starts
+    lede: >
+      A prompt can ask an agent to behave. Only the code that runs its tools
+      can make sure of it, so that is where Delroy's rules live.
+    notes:
+      - title: Five modes, enforced
+        body: >
+          Read, plan, ask, accept edits and auto. Ask is the default. The mode
+          limits the tool executor and not the model, so changing the model's
+          mind changes nothing.
+      - title: An approval belongs to its card
+        body: >
+          Each approval carries a digest of the tool, the preview and the rule
+          it would save. A wrong digest is always refused, so an old tab or a
+          stray spoken yes cannot approve something else.
+      - title: What that does not do
+        body: >
+          It guards against mistakes, not attackers. Someone who already holds
+          the access token could read the card and answer it. The design notes
+          say so, because calling it more would be overstating it.
+      - title: Outside text is data
+        body: >
+          Web pages and outside servers can carry instructions meant for the
+          model. Their text is fenced and labelled, and forged fence marks are
+          removed first. It lowers the risk and does not end it.
+      - title: No script in your pages
+        body: >
+          The browser tools once included running JavaScript in a page. It was
+          removed at the source, not hidden behind a setting, and a test fails
+          if it ever comes back.
+      - title: Cloned repositories get less trust
+        body: >
+          A project may carry its own Delroy settings. A file that can only
+          take abilities away is read freely. One that can grant permission or
+          run a command waits until you say you trust the project.
+      - title: Undo for files
+        body: >
+          Every edit saves the file as it was. Rewinding a chat puts the files
+          back, and refuses if you have changed one yourself since.
   - id: measured
     label: Measured
     heading: Numbers that came from commands
     lede: >
-      Every figure below was produced by a command against the repository,
-      and the appendix of the project document carries the raw output.
-    bands: [metrics, terminal]
+      These figures were counted from the repository. The project document
+      covers an earlier version and prints the commands behind its own.
+    bands: [metrics]
+    notes:
+      - title: Eight turns out of thirty-three
+        body: >
+          After four rounds of fixing merges, I measured 351 turns. In one
+          typical run, only 8 of 33 turns had changed a file. The bugs were in
+          the merge code, but that was not why runs produced so little.
+        evidence: "82M of 131M characters went to turns that changed nothing"
+      - title: The obvious fix was backwards
+        body: >
+          Context was being compacted on almost every step. Raising the
+          conversation budget looked like the answer, and measuring showed it
+          would have cost two and a half times more.
+        evidence: "over 1,500 elisions across 200 steps"
+      - title: Break the fix on purpose
+        body: >
+          A fix counts only if its test fails when the fix is taken out. Doing
+          that by hand turned up five places where every test passed and
+          nothing was being checked.
+      - title: Graded, not admired
+        body: >
+          58 graded tasks run against the harness, so a change to a prompt or
+          to routing arrives with a result and not an impression.
   - id: depth
     label: In depth
     bands: [writeup]
 
 metrics:
-  - { label: Clients, value: "4", detail: "desktop, web, CLI and glasses over one server" }
+  - { label: Clients, value: "5", detail: "desktop, web, CLI, iPhone and glasses over one server" }
   - { label: Providers, value: "13", detail: "local and hosted, one request path" }
-  - { label: Endpoints, value: "~200", detail: "on the local HTTP server" }
-  - { label: Local, value: "first", detail: "nothing leaves the machine but the model call" }
+  - { label: Tests, value: "26,140", detail: "automated, across eleven tiers" }
+  - { label: API routes, value: "473", detail: "on the one server every client uses" }
+  - { label: Graded tasks, value: "58", detail: "for prompt and routing changes" }
 
 capabilities:
-  - title: Four clients, one runtime
+  - title: Work from any screen
     body: >
-      A native desktop shell, a web workspace, a CLI and a smart-glasses
-      companion all drive the same agent loop over a local HTTP server. The
-      harness runs where the code does, and nothing leaves the machine but
-      the model call.
-  - title: Build your own agents from the chat
+      Desktop, browser, terminal, iPhone and smart glasses all follow the same
+      run. Approve an edit from wherever you happen to be.
+  - title: See what it made
     body: >
-      When no installed agent fits a job, the chat researches the agent
-      marketplace and the MCP registry and creates a new one, persona, rules,
-      skills and tool backends, in the same turn. A project is never tied to
-      one agent.
-  - title: Pipelines with a verification contract first
+      Diagrams, databases, charts, PDFs, 3D models and running apps open
+      beside the chat, so a result is something you look at and not a file
+      path in a message.
+  - title: Hand over something large
     body: >
-      Multi-stage workflows are designed around a contract written before any
-      stage: a deterministic fixture, mocked responses, and assertions that
-      prove observable behaviour. A plan is validated before it is shown, and
-      a failing contract fails loudly rather than quietly.
-  - title: Safety as a layer, not a vibe
+      Big requests become workflows with several agents writing side by side,
+      each owning its files, and an independent reviewer at the end.
+  - title: Use the models you want
     body: >
-      Five permission modes gate mutation, with ask as the default. One
-      credential blocklist is shared by every tool that touches a file, and
-      untrusted content is fenced so an injection cannot spoof a source it
-      did not come from.
+      Thirteen providers, from hosted frontier models to one running on your
+      own hardware, with a different model for each job if you like.
+  - title: Reach outside the editor
+    body: >
+      It works in your own Chrome, runs on a schedule, listens and speaks, and
+      answers a phone line.
+  - title: Stay in charge
+    body: >
+      Asking first is the default. Approvals show the real change, edits can be
+      rewound, and a long run can be corrected without stopping it.
 
+showcase_title: The side panel
 showcase:
-  - image: /assets/img/delroy-graph.png
-    caption: The project knowledge graph, built once and reused across sessions.
-    alt: A node and edge graph of a codebase
-  - image: /assets/img/delroy-pipeline-showcase-1.png
-    caption: "A pipeline run: stages, fan-out lanes, gates, and where the run actually is."
-    alt: Delroy's pipeline interface showing workflow stages in progress
+  - image: /assets/img/delroy/side-panel-database.webp
+    caption: "A database the agent built, drawn from the file itself. Click a table to see its rows."
+    alt: A Delroy chat on the left and a diagram of six connected database tables on the right
+  - image: /assets/img/delroy/side-panel-app.webp
+    caption: "An app from an MCP server, live beside the chat that opened it. All sample data."
+    alt: A release board with build health and a list of blockers, open beside a Delroy chat
+  - image: /assets/img/delroy/side-panel-diagram.webp
+    caption: "A diagram the agent drew, still editable."
+    alt: An architecture diagram with an app, an API gateway, a cart service, payments, promotions and an orders database
 
 post_match: [delroy]
 ---
 
-## How it works
+## The idea
 
-The organizing idea is that **four clients drive one runtime over a local
-server.** A native desktop shell, a web workspace, a CLI and a smart-glasses
-companion are four consumers of the same NDJSON event stream, not four
-implementations of the agent loop. The server does not know which client is
-reading, and a slow client simply misses events rather than corrupting shared
-state.
+**The model is the interchangeable part. The harness is the product.** A model
+that can call tools is not yet an agent you would leave alone with a
+repository. What stands between the two is a loop that can run many steps
+without losing the thread, a tool executor that can refuse, a policy that
+decides what a turn may do before it does it, and budgets that hold from a
+single turn up to a whole run.
 
-Behind the server sits one runtime: a streaming, multi-step, tool-calling
-agent loop that can fan itself out into a multi-stage, multi-agent workflow
-when the work warrants it. The distinctive property is that **agents are
-built, not requested.** When no installed agent fits a job, the chat
-researches the agent marketplace and the MCP registry and creates a new one,
-persona, rules, skills and tool backends, in the same turn. A project is not
-tied to one agent: Delroy picks whichever suits each request, and that agent
-can delegate parts of the work to others.
+Delroy makes two bets on top of that. The first is that **the run should decide
+its own shape**, neither a fixed pipeline nor one agent with a bigger context
+window. The second is that **method is the product**: fixes are checked by
+breaking them, architectures are retired by measurement, and when a fix turns
+out to have caused the next failure, that gets written down too.
 
-**The layering rules are written into the modules themselves.** The policy
-layer may never import the runtime or the server, so policies stay trivially
-unit-testable. The agent runtime receives its completion callable and its
-tool dispatcher from the caller, so it imports nothing from the server at
-all. Each rule is stated in the module that carries it, with the reason
-attached, and the import graph obeys them.
+## How it is put together
 
-**Pipelines are designed around a verification contract written first.** A
-multi-stage workflow mixes deterministic stages, fetching, branching and
-running commands, with agent stages for judgment and generation. Before any
-stage is written, the contract is decided: a deterministic fixture, mocked
-responses for every network stage, and assertions that prove observable
-behaviour. A plan is validated before it is shown, and a failing contract
-fails loudly rather than quietly.
+Five clients draw one event stream from one local server. Behind the server is
+a single runtime, which a workflow engine can fan out into several stages and
+several agents when the work calls for it.
+
+**The layering rules are written into the modules.** The policy layer may never
+import the runtime or the server, so a policy can be tested on its own. The
+runtime is handed its model call and its tool dispatcher, so it imports nothing
+from the server at all. Each rule sits in the module that carries it, with the
+reason attached.
+
+**It is concurrent, not parallel.** An agent's turn is almost entirely waiting,
+first on a model and then on a command. Four agents at once are four open
+sockets, not four busy cores. That sounds like a detail, and getting it
+backwards is what cost the project a whole subsystem: isolating each agent in
+its own checkout solved a hardware problem nobody had, and created the merge
+failures that came with it.
 
 ## Trade-offs
 
-**One server means a surface can never own a capability alone.** The
-trade-off is that a client is deliberately thin: it renders the NDJSON stream
-the server already produces and adds only its own affordances. That is what
-keeps the four surfaces one assistant rather than four.
+**Sharing one folder means a writing lane cannot build or test itself.** It
+gets live diagnostics after each edit, and the build belongs to the stage that
+follows. The alternative was reading shell commands to guess what they would
+write, which has no end.
 
-**Building agents from the chat is powerful and easy to overuse.** Every
-created agent is roster the user must maintain, so the tiebreaker is strict:
-reuse an installed agent whenever one genuinely fits, and plan a new one only
-when nothing suitable exists.
+**One process sets the limit.** Threads in a shared tree are right for the
+number of agents a person can follow. Two hundred at once would need a
+different design.
 
-**A shared working tree means a lane can never write outside its claim.** The
-obvious answer, a git worktree per lane, was built, shipped behind a flag and
-then deleted, because the isolation caused the failure: agents that cannot
-see each other's work invent it, and the inventions collide at merge.
-Ownership on first write replaced it, and a staleness check guards the
-lost-update window it leaves.
+**Thin clients cannot have private features.** Everything a client shows has to
+exist on the server first. It is slower to build that way, and it is what keeps
+five clients from turning into five assistants.
 
-## What I would do next
+**Building agents from the chat is easy to overdo.** Every new agent is one more
+to maintain, so an installed one that genuinely fits always wins.
 
-**The model does not yet reliably publish file-level work-lists.** A planning
-stage is asked to emit, per workstream, an identifier, a focus and a complete
-list of files. When it emits nothing, the widener finds no work-list and the
-implementation stage falls back to a single agent: the machinery is correct
-and completely inert. Four required fields in one artifact may simply be too
-much to ask.
+## What it got wrong
 
-**A live fan-out canary is owed, and its pass criterion is one number.** The
-share of lane turns that change at least one file. Offline tests can prove
-the partitioning, the enforcement and the failure semantics; they cannot
-prove a model will cooperate.
+The most useful audit so far found that **much of Delroy's own verification was
+not reaching real turns.** The checks existed and their tests passed, but a turn
+could still edit code after its last passing test and call the job done. The
+project document gives that a full section, including a measurement the repair
+had not yet passed when it was written.
 
-**The marketplace and registry evolve faster than any installed agent.** An
-agent's framework and tooling go stale as the catalog grows, so improving an
-agent means re-grounding it in what is available now rather than editing it
-by hand.
+## What comes next
 
-**The verification contract is the part that most rewards care.** A weak plan
-does not fail quietly; it fails expensively, triggering bounded repair and a
-revised proposal. Designing the contract first is what keeps that from
-happening.
+**Proof before "done".** A turn should end by showing what it changed, what it
+checked and what is still unproven, on every path and not only the common one.
+
+**Better work-lists.** A stage has to name each piece of work with its complete
+list of files, and models do not do that reliably. When they fail the workflow
+falls back to one agent, which is correct and slow.
+
+**Agents that stay current.** The marketplace and the MCP registry move faster
+than any installed agent, so improving one has to mean researching its field
+again rather than editing it by hand.

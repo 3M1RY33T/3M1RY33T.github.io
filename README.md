@@ -41,7 +41,7 @@ The project section highlights software I have built or actively maintain, inclu
 
 **Blog**
 
-The blog is used for release posts, technical updates, infrastructure notes, and project retrospectives. Recent posts include updates about Tensor Serve and the integration of urthreads into this portfolio.
+The blog is used for release posts, technical updates, infrastructure notes, and project retrospectives. Recent posts include updates about LookIn (formerly Tensor Serve) and the integration of urthreads into this portfolio.
 
 **Skills**
 

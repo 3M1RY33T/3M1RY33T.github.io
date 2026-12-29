@@ -1,0 +1,14 @@
+{%- comment -%}
+Screenshots for one project section: a slider for two or more, one plain
+figure otherwise. Used by the showcase band and by a tab's own `shots`.
+{%- endcomment -%}
+{% assign is_gallery = false %}
+{% if include.shots.size > 1 %}{% assign is_gallery = true %}{% endif %}
+{% if is_gallery %}<div class="project-shots" data-post-slider aria-label="{{ page.title }} screenshots" tabindex="0">{% endif %}
+{% for shot in include.shots %}
+<figure class="project-shot">
+  <img src="{{ shot.image }}" alt="{{ shot.alt | default: shot.caption }}"{% if shot.caption %} data-caption="{{ shot.caption | escape }}"{% endif %}{% if shot.image_light %} data-src-dark="{{ shot.image }}" data-src-light="{{ shot.image_light }}"{% endif %} loading="lazy">
+  {% if shot.caption %}<figcaption>{{ shot.caption }}</figcaption>{% endif %}
+</figure>
+{% endfor %}
+{% if is_gallery %}</div>{% endif %}

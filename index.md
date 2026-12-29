@@ -13,7 +13,7 @@ excerpt: "A personal portfolio and blog by Yigit (Emir) Yildiz."
         <h1>Yigit Yildiz<span class="accent">.</span></h1>
       </div>
     </div>
-    <p class="intro">I'm a Software Engineer from Istanbul, Turkey living in Toronto, Ontario with a passion for building scalable, open-source solutions free for everyone to use. I have a diverse tech stack spanning full-stack development, AI/ML systems, and mobile applications.</p>
+    <p class="intro">I build mobile apps and AI systems in Flutter, Python, Go, and TypeScript, and I ship open-source tools free for everyone to use. I've built a client's product front to back (Vue.js on a Go and PostgreSQL backend, with the companion Flutter app live on the App Store and Google Play), and I build tools like Delroy, a local-first agent harness. I hold a Computer Programming and Analysis advanced diploma from Fanshawe College, and I'm based in Toronto, eligible to work in Canada on an open work permit (no sponsorship required).</p>
     <div class="hero-links">
       <a class="button" href="#projects">View projects</a>
       <a class="button button-secondary" href="#contact">Contact</a>
@@ -114,6 +114,22 @@ excerpt: "A personal portfolio and blog by Yigit (Emir) Yildiz."
 <section id="projects" class="section">
   <h2>Projects</h2>
   {% include project-tiles.html %}
+
+  <div class="earlier-work">
+    <h3>Experience</h3>
+    <ul>
+      <li>
+        <strong>GoKidu, Mobile Developer Intern</strong>
+        <span class="earlier-work-year">Feb–May 2025</span>
+        <span class="earlier-work-note">Sole developer on production Flutter features backed by MSSQL REST APIs: a guided product tour, content-aware attachments, and a YouTube Data API media feed.</span>
+      </li>
+      <li>
+        <strong>LGYTech, Junior Software Developer (Co-op)</strong>
+        <span class="earlier-work-year">Jan–May 2024</span>
+        <span class="earlier-work-note">Built StoneArchive, a client's product, front to back: Vue.js on a Go and PostgreSQL backend, then the companion Flutter app, now live on the App Store and Google Play.</span>
+      </li>
+    </ul>
+  </div>
 
   <div class="earlier-work">
     <h3>Earlier work</h3>

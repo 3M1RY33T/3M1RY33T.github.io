@@ -82,6 +82,7 @@ layout: default
     {% if t.heading %}<h2 class="project-panel-heading">{{ t.heading }}</h2>{% endif %}
     {% if t.lede %}<p class="project-panel-lede">{{ t.lede }}</p>{% endif %}
     {% if t.diagram %}{% for d in page.diagrams %}{% if d.id == t.diagram %}{% include project-diagram.html diagram=d %}{% endif %}{% endfor %}{% endif %}
+    {% if t.shots %}<div class="project-showcase">{% include project-shots.html shots=t.shots %}</div>{% endif %}
     {% for b in t.bands %}{% include project-band.html band=b %}{% endfor %}
     {% if t.notes %}
     <div class="project-notes">
@@ -148,6 +149,7 @@ layout: default
       <ul class="project-related">
         {% if page.links.github %}<li><a href="{{ page.links.github }}" target="_blank" rel="noopener noreferrer">Source on GitHub</a></li>{% endif %}
         {% if page.links.package %}<li><a href="{{ page.links.package }}" target="_blank" rel="noopener noreferrer">{{ page.links.package_label | default: "Package" }}</a></li>{% endif %}
+        {% if page.links.mcp %}<li><a href="{{ page.links.mcp }}" target="_blank" rel="noopener noreferrer">MCP registry</a></li>{% endif %}
         {% if page.links.document %}<li><a href="{{ page.links.document }}" target="_blank" rel="noopener noreferrer">Project document (PDF)</a></li>{% endif %}
         {% if page.links.download %}<li><a href="{{ page.links.download }}" target="_blank" rel="noopener noreferrer">Download</a></li>{% endif %}
         {% if page.links.site %}<li><a href="{{ page.links.site }}" target="_blank" rel="noopener noreferrer">Live site</a></li>{% endif %}

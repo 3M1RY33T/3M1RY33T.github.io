@@ -36,7 +36,7 @@ end
 def must_have_assets(path)
   html = page(path)
   return fail!("missing page: #{path}") if html.nil?
-  html.scan(/(?:src|href)="(\/[^"]+\.(?:png|jpg|jpeg|svg|pdf|css|js))"/).flatten.uniq.each do |asset|
+  html.scan(/(?:src|href)="(\/[^"]+\.(?:png|jpg|jpeg|webp|svg|pdf|css|js))"/).flatten.uniq.each do |asset|
     target = File.join(SITE, asset)
     fail!("#{path} references missing asset #{asset}") unless File.file?(target)
   end
@@ -82,7 +82,7 @@ must_contain("projects/loci/index.html", "Built with")
 
 # --- Task 5: Delroy ------------------------------------------------------
 must_render("projects/delroy/index.html")
-must_contain("projects/delroy/index.html", "desktop, web, CLI and glasses over one server")
+must_contain("projects/delroy/index.html", "desktop, web, CLI, iPhone and glasses over one server")
 must_have_assets("projects/delroy/index.html")
 
 # --- Task 6: urthreads ---------------------------------------------------
@@ -91,9 +91,11 @@ must_contain("projects/urthreads/index.html", "passed in 444ms")
 must_have_assets("projects/urthreads/index.html")
 
 # --- Task 7: Tensor ------------------------------------------------------
-must_render("projects/tensor-serve/index.html")
-must_contain("projects/tensor-serve/index.html", "168 passed, 1 skipped, in 10.6s")
-must_have_assets("projects/tensor-serve/index.html")
+must_render("projects/lookin/index.html")
+must_contain("projects/lookin/index.html", "168 passed, 1 skipped, in 10.6s")
+must_have_assets("projects/lookin/index.html")
+# LookIn was Tensor Serve, and its old address is still linked elsewhere.
+must_contain("projects/tensor-serve/index.html", "url=/projects/lookin/")
 
 # --- Task 8: Brewery, product half only ----------------------------------
 must_render("projects/brewery/index.html")
@@ -107,7 +109,7 @@ fail!("brewery unexpectedly has a writeup section") if brewery && brewery.includ
 # The /projects/ index was removed on request: the nav anchors to the
 # homepage section, and only individual project pages have URLs.
 home = page("index.html")
-%w[loci delroy urthreads tensor-serve brewery].each do |slug|
+%w[loci delroy urthreads lookin brewery].each do |slug|
   fail!("homepage does not link /projects/#{slug}/") unless home&.include?("/projects/#{slug}/")
 end
 fail!("nav does not point at the #projects anchor") unless home&.include?('href="/#projects"')
@@ -127,7 +129,7 @@ end
 # All five project pages must exist. Jekyll logs a YAML exception and still
 # exits 0, silently dropping the document, so this is the only thing that
 # catches a malformed front matter.
-SLUGS = %w[loci delroy urthreads tensor-serve brewery].freeze
+SLUGS = %w[loci delroy urthreads lookin brewery].freeze
 built = Dir.glob(File.join(SITE, "projects", "*", "index.html")).map { |f| File.basename(File.dirname(f)) }
 (SLUGS - built).each { |s| fail!("project page never built: #{s}") }
 
@@ -154,7 +156,7 @@ end
   fail!("missing script: #{asset}") unless File.file?(File.join(SITE, asset))
 end
 
-TABBED = { "loci" => 4, "delroy" => 5, "urthreads" => 4, "tensor-serve" => 5, "brewery" => 3 }.freeze
+TABBED = { "loci" => 4, "delroy" => 7, "urthreads" => 4, "lookin" => 5, "brewery" => 3 }.freeze
 TABBED.each do |slug, count|
   html = page("projects/#{slug}/index.html")
   next if html.nil?
@@ -166,7 +168,7 @@ TABBED.each do |slug, count|
 end
 
 # Every schematic carries its data and a fallback drawing.
-%w[loci delroy urthreads tensor-serve].each do |slug|
+%w[loci delroy urthreads lookin].each do |slug|
   html = page("projects/#{slug}/index.html")
   next if html.nil?
   fail!("#{slug} has no schematic data") unless html.include?("data-diagram-data")
@@ -174,7 +176,7 @@ end
 end
 
 # The install button points into a panel, so that id has to exist.
-%w[loci tensor-serve urthreads].each do |slug|
+%w[loci lookin urthreads].each do |slug|
   html = page("projects/#{slug}/index.html")
   next if html.nil?
   next unless html.include?('href="#quickstart"')
@@ -185,7 +187,7 @@ end
 # panel is the point of the chart, and a stage with one line or none leaves
 # it empty while the tour sits on that stage.
 require "json"
-%w[loci delroy urthreads tensor-serve].each do |slug|
+%w[loci delroy urthreads lookin].each do |slug|
   html = page("projects/#{slug}/index.html")
   next if html.nil?
   html.scan(%r{<script type="application/json" data-diagram-data>(.*?)</script>}m).each do |(raw)|

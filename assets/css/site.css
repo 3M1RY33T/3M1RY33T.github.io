@@ -3049,8 +3049,9 @@ body { line-height: 1.7; }
 :root[data-theme="light"] .pd-step:hover,
 :root[data-theme="light"] .project-terminal-prompt,
 :root[data-theme="light"] .project-writeup :not(pre) > code,
+:root[data-theme="light"] .project-showcase .post-slider-status,
 :root[data-theme="light"] .pd-facts li {
-  color: color-mix(in srgb, var(--p, var(--accent)) 55%, #1e2a44);
+  color: color-mix(in srgb, var(--p, var(--accent)) 40%, #1e2a44);
 }
 /* On white the tile logo casts slate, not black, and the hover keeps
    the project hue. */

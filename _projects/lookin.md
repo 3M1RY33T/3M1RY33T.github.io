@@ -1,37 +1,40 @@
 ---
-title: Tensor (Serve)
+title: LookIn
 tagline: Retrieval that knows when to say nothing
 summary: >
-  A ZIM-backed retrieval proxy for any OpenAI-compatible model. Hybrid FAISS
-  and BM25 search joined by reciprocal rank fusion, with an abstention gate
-  that forwards the request with no injected context when the corpus cannot
-  answer.
+  A ZIM-backed retrieval proxy for any OpenAI-compatible model, now also an
+  MCP server. Hybrid FAISS and BM25 search joined by reciprocal rank fusion,
+  with an abstention gate that forwards the request with no injected context
+  when the corpus cannot answer.
 problem: >
   A retrieval proxy that always answers is worse than no retrieval at all,
-  because it launders a guess into something that looks cited. Tensor scores
+  because it launders a guess into something that looks cited. LookIn scores
   every candidate the whole way through the pipeline, which is what lets it
   tell the difference between "here is the answer" and "this corpus cannot
   answer that", and act on it.
-accent: "#FB7185"
-accent_wash: "rgba(251,113,133,0.14)"
-icon: "/assets/img/projects/tensor-serve.png"
+accent: "#2DD4BF"
+accent_wash: "rgba(45,212,191,0.14)"
+icon: "/assets/img/projects/lookin.svg"
 order: 4
 date: 2026-04-25
 status: active
-stack: [Python, FAISS, Rust, Docker]
+stack: [Python, FAISS, Rust, Docker, MCP]
 platforms: [macOS, Linux, Docker]
 
 links:
-  github: https://github.com/3M1RY33T/tensor-serve
-  package: https://pypi.org/project/tensor-serve/
+  github: https://github.com/3M1RY33T/lookin
+  package: https://pypi.org/project/lookin-mcp/
   package_label: PyPI
   document: /documents/tensor.pdf
+  mcp: https://registry.modelcontextprotocol.io/v0/servers?search=io.github.3M1RY33T/lookin
 
-install: pip install tensor-serve
+install: pip install lookin-mcp
 install_note: >
-  Point it at any OpenAI-compatible endpoint, local or hosted. Tensor sits
+  Point it at any OpenAI-compatible endpoint, local or hosted. LookIn sits
   in front of the model rather than replacing it, so an editor or any other
-  OpenAI-compatible client needs only its base URL changed.
+  OpenAI-compatible client needs only its base URL changed. The same install
+  ships the MCP server: `lookin mcp` exposes the offline search to any MCP
+  client.
 
 metrics_verified: 2026-09-22
 diagrams:
@@ -46,7 +49,7 @@ diagrams:
         row: 0
         detail:
           - "Every request enters through one endpoint, POST /v1/chat/completions, which accepts the same JSON body any OpenAI-compatible client sends: a model name and a list of messages. chat_completions() reads that body, pulls the last message with role user out of it, and hands the text onward; every other /v1/* route (models, embeddings, provider-specific paths) is passed straight through unchanged by a separate catch-all proxy."
-          - "Nothing about this contract signals that retrieval is happening. A client pointed at http://localhost:8000/v1 behaves exactly as if it were pointed at Ollama or the OpenAI API directly, so no editor, chat UI or script needs to be written against Tensor specifically, only against the OpenAI chat schema it already speaks."
+          - "Nothing about this contract signals that retrieval is happening. A client pointed at http://localhost:8000/v1 behaves exactly as if it were pointed at Ollama or the OpenAI API directly, so no editor, chat UI or script needs to be written against LookIn specifically, only against the OpenAI chat schema it already speaks."
         facts:
           - "POST /v1/chat/completions"
           - "_last_user_text()"
@@ -172,7 +175,7 @@ diagrams:
         row: 8
         detail:
           - "_payload_with_context() builds one system message, \"Use the following context to answer questions:\" followed by each surviving chunk as a bullet, and prepends it to the message list before the request goes upstream. Separately, _resource_attribution() builds a footer from the same chunks' metadata, \"Read from <source titles>\" and \"Enhanced by <collection name>\", appended to the model's reply after it comes back, streamed or not."
-          - "A client can suppress the footer per request with tensor_show_resources set to false in the request body; Tensor strips that field before the request is forwarded, so the upstream model never sees it."
+          - "A client can suppress the footer per request with tensor_show_resources set to false in the request body; LookIn strips that field before the request is forwarded, so the upstream model never sees it."
         facts:
           - "_payload_with_context()"
           - "_resource_attribution()"
@@ -184,7 +187,7 @@ diagrams:
         row: 9
         detail:
           - "_proxy_ai_request() forwards the request, now carrying injected context or not, to whatever endpoint is configured: Ollama, LM Studio, vLLM, OpenAI, Anthropic-compatible gateways or a LiteLLM gateway all work, since the whole proxy only assumes the OpenAI chat schema. Auth headers are attached from the stored provider config, and both streaming and non-streaming responses pass the upstream status code and content type straight back to the client."
-          - "If the upstream server cannot be reached, that surfaces as a 502, not a silent failure, and if no endpoint is configured at all the request is rejected with a 400 before Tensor even tries. Response time here is dominated by the upstream model itself, not by anything Tensor does."
+          - "If the upstream server cannot be reached, that surfaces as a 502, not a silent failure, and if no endpoint is configured at all the request is rejected with a 400 before LookIn even tries. Response time here is dominated by the upstream model itself, not by anything LookIn does."
         facts:
           - "_proxy_ai_request()"
           - "502 on unreachable upstream"
@@ -321,7 +324,7 @@ tabs:
     label: Pipeline
     heading: What happens to a request
     lede: >
-      Tensor sits in front of a model rather than replacing it, so every
+      LookIn sits in front of a model rather than replacing it, so every
       request either arrives upstream enriched or arrives untouched. The chart
       walks the path on its own; choose any stage to stay on it.
     diagram: query
@@ -385,7 +388,7 @@ metrics:
   - { label: Tests, value: "169", detail: "168 passed, 1 skipped, in 10.6s" }
   - { label: Keyword latency, value: "0.85ms", detail: "at 80,000 chunks, from 104.86ms" }
   - { label: Torn reads, value: "0", detail: "was 34,704 of 34,709" }
-  - { label: Releases, value: "4", detail: "across 68 commits" }
+  - { label: Releases, value: "7", detail: "across 77 commits" }
 
 capabilities:
   - title: Three retrievers, one chunk numbering
@@ -412,9 +415,17 @@ capabilities:
       such a file executes whatever it contains. Chunk text is a UTF-8 blob
       plus an offsets array, postings are flat numpy arrays, metadata is
       JSON, and everything is read with allow_pickle=False.
+  - title: The same install is an MCP server
+    body: >
+      `pip install lookin-mcp` ships both the proxy and `lookin mcp`, which
+      exposes the offline search to any MCP client, including Claude
+      Desktop, Cursor and Delroy. Five read-only tools cover search, article
+      retrieval, collection listing and loading, and full-text search over a
+      freshly downloaded ZIM, so an agent can read a corpus but never
+      ingest, delete or reconfigure it.
 
 terminal:
-  - cmd: pip install tensor-serve && tensor-serve config detect-local-ai
+  - cmd: pip install lookin-mcp && lookin config detect-local-ai
     out: |
       Scanning for OpenAI-compatible endpoints...
       found  http://localhost:11434/v1   (ollama)
@@ -497,10 +508,12 @@ both the gate and source attribution.
 
 ## What I would do next
 
-**The name is the biggest problem this project has**, and it is not a
-technical one. "Tensor" says machine learning generally and says nothing
-about retrieval, abstention or ZIM, which are the three things that make it
-worth installing.
+**The MCP server is read-only by design, and that boundary is the next one
+worth crossing.** An agent can search and read a corpus but cannot ingest,
+switch collections or reconfigure anything, so a trusted client that wants
+to manage a collection still falls back to the CLI. Query expansion (PRF
+and entity) ships as an opt-in and remains the least measured part of the
+pipeline.
 
 **The abstention thresholds are two constants fitted once.** IDF at 1.0 and
 cosine at 0.45 are the entire gate. They have not been refitted against a
