@@ -291,6 +291,18 @@ tabs:
       - image: /assets/img/delroy/iphone.webp
         caption: "The iPhone app: approving an edit, answering a question, and reviewing a plan. Captured against the test host, with sample chats."
         alt: Three iPhone screens showing an approval card with a code change, a question with two answers, and a plan waiting for review
+      - image: /assets/img/delroy/cli-approval.webp
+        caption: "The terminal app, full screen. Delroy found the login bug and waits for a yes before it changes the file. These are real runs on a small sample shop."
+        alt: The Delroy terminal app showing a one line code change and buttons to allow it once, always allow it, deny it, or deny it with a reason
+      - image: /assets/img/delroy/cli-finished.webp
+        caption: "A finished job: what it added, how it was tested, and what the reviewer found."
+        alt: The Delroy terminal app showing a finished report with sections named What was added and Proof it works
+      - image: /assets/img/delroy/cli-plan.webp
+        caption: "Plan mode. Read the plan, then build it or send it back."
+        alt: The Delroy terminal app showing a plan for a refund feature with two buttons to build it and one to send it back
+      - image: /assets/img/delroy/cli-question.webp
+        caption: "When a choice is yours, it asks. Pick an answer, or write your own."
+        alt: The Delroy terminal app asking what a discount code should do, with three answers and the first one picked
     notes:
       - title: One run, seen from anywhere
         body: >
