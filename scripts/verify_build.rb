@@ -105,11 +105,20 @@ must_have_assets("projects/brewery/index.html")
 brewery = page("projects/brewery/index.html")
 fail!("brewery unexpectedly has a writeup section") if brewery && brewery.include?("project-writeup")
 
+# --- Us + 1, announced and not out -----------------------------------
+must_contain("projects/us-plus-one/index.html", "Coming soon to iPhone and Android")
+must_have_assets("projects/us-plus-one/index.html")
+Dir.glob(File.join(SITE, "**", "*.html")).each do |file|
+  File.read(file).scan(/(?:src|poster)="(\/assets\/[^"]+\.(?:mp4|webp))"/).flatten.uniq.each do |asset|
+    fail!("#{file.sub(SITE + "/", "")} names missing media #{asset}") unless File.file?(File.join(SITE, asset))
+  end
+end
+
 # --- Task 9: homepage and nav ---------------------------------------------
 # The /projects/ index was removed on request: the nav anchors to the
 # homepage section, and only individual project pages have URLs.
 home = page("index.html")
-%w[loci delroy urthreads lookin brewery].each do |slug|
+%w[loci delroy us-plus-one urthreads lookin brewery].each do |slug|
   fail!("homepage does not link /projects/#{slug}/") unless home&.include?("/projects/#{slug}/")
 end
 fail!("nav does not point at the #projects anchor") unless home&.include?('href="/#projects"')
@@ -126,10 +135,10 @@ Dir.glob(File.join(SITE, "**", "*.html")).each do |file|
   fail!("instruction comment shipped in #{rel}") if html =~ /<!--\s*(Adapt|From|TODO|TBD)/
 end
 
-# All five project pages must exist. Jekyll logs a YAML exception and still
+# All six project pages must exist. Jekyll logs a YAML exception and still
 # exits 0, silently dropping the document, so this is the only thing that
 # catches a malformed front matter.
-SLUGS = %w[loci delroy urthreads lookin brewery].freeze
+SLUGS = %w[loci delroy us-plus-one urthreads lookin brewery].freeze
 built = Dir.glob(File.join(SITE, "projects", "*", "index.html")).map { |f| File.basename(File.dirname(f)) }
 (SLUGS - built).each { |s| fail!("project page never built: #{s}") }
 
@@ -156,7 +165,7 @@ end
   fail!("missing script: #{asset}") unless File.file?(File.join(SITE, asset))
 end
 
-TABBED = { "loci" => 4, "delroy" => 7, "urthreads" => 4, "lookin" => 5, "brewery" => 3 }.freeze
+TABBED = { "loci" => 4, "delroy" => 7, "us-plus-one" => 5, "urthreads" => 4, "lookin" => 5, "brewery" => 3 }.freeze
 TABBED.each do |slug, count|
   html = page("projects/#{slug}/index.html")
   next if html.nil?

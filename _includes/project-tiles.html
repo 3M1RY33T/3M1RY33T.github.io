@@ -18,6 +18,7 @@
       {% for s in p.stack limit: 3 %}<span>{{ s }}</span>{% endfor %}
     </span>
     {% endif %}
+    {% if p.coming_soon %}<span class="project-tile-stats is-soon">Coming soon</span>{% endif %}
     {% if p.metrics and p.metrics.size > 1 %}
     <span class="project-tile-stats">{{ p.metrics[0].value | escape }} {{ p.metrics[0].label | downcase }} &middot; {{ p.metrics[1].value | escape }} {{ p.metrics[1].label | downcase }}</span>
     {% endif %}

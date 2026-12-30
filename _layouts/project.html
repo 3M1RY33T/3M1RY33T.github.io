@@ -24,6 +24,7 @@ layout: default
         tech and in data-label for the hover tooltip.
       {% endcomment %}
       <div class="project-cta">
+        {% if page.coming_soon %}<span class="project-soon">{{ page.coming_soon }}</span>{% endif %}
         {% if page.install %}
           <a class="button" href="#quickstart" aria-label="Install" data-label="Install">{% include icon.html name="terminal" %}</a>
         {% elsif page.links.download %}
@@ -82,6 +83,12 @@ layout: default
     {% if t.heading %}<h2 class="project-panel-heading">{{ t.heading }}</h2>{% endif %}
     {% if t.lede %}<p class="project-panel-lede">{{ t.lede }}</p>{% endif %}
     {% if t.diagram %}{% for d in page.diagrams %}{% if d.id == t.diagram %}{% include project-diagram.html diagram=d %}{% endif %}{% endfor %}{% endif %}
+    {% if t.media %}{% include project-media.html media=t.media %}{% endif %}
+    {% for g in t.media_groups %}
+    <h3 class="project-media-title">{{ g.title }}</h3>
+    <p class="project-media-text">{{ g.text }}</p>
+    {% include project-media.html media=g.media %}
+    {% endfor %}
     {% if t.shots %}<div class="project-showcase">{% include project-shots.html shots=t.shots %}</div>{% endif %}
     {% for b in t.bands %}{% include project-band.html band=b %}{% endfor %}
     {% if t.notes %}
@@ -144,6 +151,7 @@ layout: default
       {% endif %}
     {% endif %}
 
+    {% if page.links %}
     <div class="project-rail-block">
       <h2>Elsewhere</h2>
       <ul class="project-related">
@@ -156,6 +164,7 @@ layout: default
         {% if page.links.phone %}<li><a href="tel:{{ page.links.phone }}">Call its phone line, {{ page.links.phone_label }}</a></li>{% endif %}
       </ul>
     </div>
+    {% endif %}
   </footer>
 
 </article>

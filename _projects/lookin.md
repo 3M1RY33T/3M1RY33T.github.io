@@ -15,7 +15,7 @@ problem: >
 accent: "#2DD4BF"
 accent_wash: "rgba(45,212,191,0.14)"
 icon: "/assets/img/projects/lookin.svg"
-order: 4
+order: 5
 date: 2026-04-25
 status: active
 stack: [Python, FAISS, Rust, Docker, MCP]

@@ -1,0 +1,18 @@
+{%- comment -%}
+Portrait media for a tab, phone screenshots and in-game clips side by
+side. A video loads nothing but its poster until it is played.
+{%- endcomment -%}
+<div class="project-media">
+  {% for m in include.media %}
+  <figure>
+    {% if m.video %}
+    <video controls playsinline preload="none" poster="{{ m.poster }}" width="590" height="1278" aria-label="{{ m.caption | escape }}">
+      <source src="{{ m.video }}" type="video/mp4">
+    </video>
+    {% else %}
+    <img src="{{ m.image }}" alt="{{ m.alt | default: m.caption | escape }}" loading="lazy">
+    {% endif %}
+    {% if m.caption %}<figcaption>{{ m.caption }}</figcaption>{% endif %}
+  </figure>
+  {% endfor %}
+</div>

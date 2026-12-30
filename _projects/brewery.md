@@ -14,7 +14,7 @@ problem: >
 accent: "#7BD65A"
 accent_wash: "rgba(123,214,90,0.14)"
 icon: "/assets/img/projects/brewery.png"
-order: 5
+order: 6
 date: 2026-06-01
 status: active
 stack: [Swift, SwiftUI, macOS]
