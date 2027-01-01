@@ -15,7 +15,7 @@ I have two releases coming, and they could hardly be more different. One is a sm
 
 <div class="project-media">
   <figure>
-    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/cottage-poster.webp" width="590" height="1278" aria-label="Coming home."><source src="/assets/video/us-plus-one/new-look/cottage.mp4" type="video/mp4"></video>
+    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/cottage-poster.webp" width="720" height="1560" aria-label="Coming home."><source src="/assets/video/us-plus-one/new-look/cottage.mp4" type="video/mp4"></video>
     <figcaption>Coming home.</figcaption>
   </figure>
   <figure>
@@ -42,23 +42,23 @@ You can also live there alone and move in with somebody later.
 
 <div class="project-media">
   <figure>
-    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/cloud-tumble-poster.webp" width="590" height="1278" aria-label="Cloud Tumble. An obstacle race through the sky."><source src="/assets/video/us-plus-one/new-look/cloud-tumble.mp4" type="video/mp4"></video>
+    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/cloud-tumble-poster.webp" width="720" height="1560" aria-label="Cloud Tumble. An obstacle race through the sky."><source src="/assets/video/us-plus-one/new-look/cloud-tumble.mp4" type="video/mp4"></video>
     <figcaption>Cloud Tumble. An obstacle race through the sky.</figcaption>
   </figure>
   <figure>
-    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/dragons-hoard-poster.webp" width="590" height="1278" aria-label="Dragon's Hoard. Take the gold, then run."><source src="/assets/video/us-plus-one/new-look/dragons-hoard.mp4" type="video/mp4"></video>
+    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/dragons-hoard-poster.webp" width="720" height="1560" aria-label="Dragon's Hoard. Take the gold, then run."><source src="/assets/video/us-plus-one/new-look/dragons-hoard.mp4" type="video/mp4"></video>
     <figcaption>Dragon's Hoard. Take the gold, then run.</figcaption>
   </figure>
   <figure>
-    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/laser-tag-poster.webp" width="590" height="1278" aria-label="Laser tag. A hit puts you in a bubble."><source src="/assets/video/us-plus-one/new-look/laser-tag.mp4" type="video/mp4"></video>
+    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/laser-tag-poster.webp" width="720" height="1560" aria-label="Laser tag. A hit puts you in a bubble."><source src="/assets/video/us-plus-one/new-look/laser-tag.mp4" type="video/mp4"></video>
     <figcaption>Laser tag. A hit puts you in a bubble.</figcaption>
   </figure>
   <figure>
-    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/midnight-kitchen-poster.webp" width="590" height="1278" aria-label="Midnight Kitchen. Dinner for ghosts."><source src="/assets/video/us-plus-one/new-look/midnight-kitchen.mp4" type="video/mp4"></video>
+    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/midnight-kitchen-poster.webp" width="720" height="1560" aria-label="Midnight Kitchen. Dinner for ghosts."><source src="/assets/video/us-plus-one/new-look/midnight-kitchen.mp4" type="video/mp4"></video>
     <figcaption>Midnight Kitchen. Dinner for ghosts.</figcaption>
   </figure>
   <figure>
-    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/hide-and-peek-poster.webp" width="590" height="1278" aria-label="Hide and Peek. One of these toys is somebody hiding."><source src="/assets/video/us-plus-one/new-look/hide-and-peek.mp4" type="video/mp4"></video>
+    <video controls playsinline preload="none" poster="/assets/img/us-plus-one/new-look/hide-and-peek-poster.webp" width="720" height="1560" aria-label="Hide and Peek. One of these toys is somebody hiding."><source src="/assets/video/us-plus-one/new-look/hide-and-peek.mp4" type="video/mp4"></video>
     <figcaption>Hide and Peek. One of these toys is somebody hiding.</figcaption>
   </figure>
   <figure>
